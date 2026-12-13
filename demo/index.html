@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circular carousel — demo</title>
+<link rel="stylesheet" href="../src/carousel.css">
+<style>
+ #panel{position:fixed;z-index:5;left:1.59vw;top:2vh;display:grid;gap:10px;width:240px;padding:14px;background:rgb(255 255 255/.92);border-radius:8px;font-size:12px;color:#999}
+ #panel label{display:grid;grid-template-columns:1fr 3em;gap:2px 8px}#panel input{grid-column:1/-1}#panel output{text-align:right;color:#111}
+ #panel button{font:inherit;color:#111;background:#e6e6e6;border:0;border-radius:8px;padding:10px;cursor:pointer}
+ #panel small{color:#777}
+ @media(max-width:700px){#panel{display:none}}
+</style>
+</head>
+<body data-view="index">
+<main aria-label="Carousel" tabindex="0"><div id="scene"></div></main>
+<div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<nav aria-label="Select item"></nav>
+<aside id="panel"><small>Drag the ribbon, use the wheel, hover a card. Each change reloads the demo.</small></aside>
+<script>
+  window.CAROUSEL = {
+    background: '#ffffff',
+    speed: .12, gap: 4, radius: 2.65, perspective: 3,
+    items: Array.from({ length: 10 }, (_, i) => {
+      const n = String(i + 1).padStart(2, '0');
+      return { id: i + 1, image: 'images/' + n + '.webp', hover: 'images/' + n + '-hover.webp', label: 'Project ' + n, href: '#' };
+    }),
+    onOpen: (item) => console.log('open', item)
+  };
+  // values chosen with the sliders come back through the address bar
+  new URLSearchParams(location.search).forEach((v, k) => { if (['speed', 'gap', 'radius', 'perspective'].includes(k)) window.CAROUSEL[k] = Number(v); });
+</script>
+<script src="../src/lens.js"></script>
+<script src="../src/carousel.js"></script>
+<script>
+{
+  const panel = document.getElementById('panel'), C = window.CAROUSEL;
+  const fields = [['speed', 'Autoplay speed', 0, .6, .01], ['gap', 'Gap (px)', 0, 40, 1], ['radius', 'Radius', 1.5, 5, .05], ['perspective', 'Camera distance', 1.5, 6, .05]];
+  panel.insertAdjacentHTML('beforeend', fields.map(([k, l, a, b, s]) => `<label>${l}<output id="o-${k}">${C[k]}</output><input type="range" id="${k}" min="${a}" max="${b}" step="${s}" value="${C[k]}"></label>`).join('') + '<button id="copy" type="button">Copy config</button>');
+  for (const [k] of fields) document.getElementById(k).addEventListener('change', e => {
+    C[k] = Number(e.target.value);
+    const q = new URLSearchParams(location.search); fields.forEach(([f]) => q.set(f, C[f])); location.search = q;
+  });
+  document.getElementById('copy').onclick = async e => {
+    const t = 'window.CAROUSEL = ' + JSON.stringify({ background: C.background, speed: C.speed, gap: C.gap, radius: C.radius, perspective: C.perspective, items: [] }, null, 2) + ';';
+    try { await navigator.clipboard.writeText(t); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy failed'; }
+    setTimeout(() => e.target.textContent = 'Copy config', 1500);
+  };
+}
+</script>
+</body>
+</html>
