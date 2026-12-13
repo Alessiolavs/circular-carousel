@@ -1,5 +1,7 @@
 # Circular carousel
 
+![carousel](preview/carousel.gif)
+
 A WebGL carousel that wraps images around a cylinder. Drag it, throw it (with inertia), scroll it, or let it turn by itself. Hovering a card darkens it and reveals a second image through a centred mask. On phones the ribbon turns vertical. No libraries.
 
 Open `demo/index.html` to try it and tune it with sliders.
