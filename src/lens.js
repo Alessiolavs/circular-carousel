@@ -125,19 +125,27 @@ const galleryLens = (() => {
     if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
     gl.viewport(0,0,w,h);gl.clearColor(...CLEAR,1);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(uniforms.viewport,width,height);gl.uniform1f(uniforms.focal,focal);gl.uniform1i(uniforms.vertical,vertical);
-    ribbonRadius=size*(vertical?2.5:2.65);
-    cameraDistance=size*(vertical?3.15:3.0);
+    // Same geometry as carousel.js (window.CAROUSEL.radius / .perspective)
+    const R=window.CAROUSEL?.radius ?? 2.65, D=window.CAROUSEL?.perspective ?? 3;
+    ribbonRadius=size*(vertical?R*.943:R);
+    cameraDistance=size*(vertical?D*1.05:D);
     gl.uniform2f(uniforms.camera,ribbonRadius,cameraDistance);
     currentBend=bend;
     gl.uniform1f(uniforms.motion,bend);
+    const stepped=new Set();
     for(const face of faces){
       const {card}=face, [mock,poster]=card.media;
       const cw=parseFloat(card.style.width),ch=parseFloat(card.style.height);
       const ratio=mock.naturalWidth/mock.naturalHeight;
       let progress=levels.get(card)||0;
       const goal=card===active?1:0;
-      progress+=Math.sign(goal-progress)*Math.min(Math.abs(goal-progress),reduced?1:dt/(1600/3));
-      levels.set(card,progress);animating ||= progress!==goal;
+      // A card drawn twice (few cards) advances its hover animation once per frame.
+      if(!stepped.has(card)){
+        stepped.add(card);
+        progress+=Math.sign(goal-progress)*Math.min(Math.abs(goal-progress),reduced?1:dt/(1600/3));
+        levels.set(card,progress);
+      }
+      animating ||= progress!==goal;
       const reveal=progress*progress*(3-2*progress);
       const fit=Math.min(.8*cw/poster.naturalWidth,.7*ch/poster.naturalHeight);
       const shift=reduced?0:Math.tanh(face.angle*.95)*.07;
@@ -193,7 +201,7 @@ const galleryLens = (() => {
   // Rettangolo a schermo del poster di una card, proiettato sul nastro come nello shader.
   function posterRect(card){
     if(!enabled) return undefined;
-    const face=drawnFaces.find(f=>f.card===card);
+    const face=drawnFaces.filter(f=>f.card===card).sort((a,b)=>Math.abs(a.ribbonStart+a.ribbonEnd)-Math.abs(b.ribbonStart+b.ribbonEnd))[0];
     if(!face) return null;
     const poster=card.media[1];
     const cw=parseFloat(card.style.width),ch=parseFloat(card.style.height);
