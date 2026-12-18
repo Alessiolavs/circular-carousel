@@ -16,5 +16,8 @@ You were asked to build a circular WebGL carousel from this repository on the us
 5. If the site already opens projects in its own way (modal, router), use `onOpen` instead of `href`.
 6. Remove from `carousel.css` the header/footer rules if the site has its own.
 
+## Font
+The CSS uses the open-source font TeX Gyre Heros (GUST Font License). Copy the `src/fonts` folder too and keep it next to the CSS file. If the site has its own font, set it instead and skip the folder. Never replace it with a commercial font file.
+
 ## Check
 Ask the user to drag, throw and scroll the ribbon, hover cards, click the dots, and open it on a phone (vertical ribbon).
