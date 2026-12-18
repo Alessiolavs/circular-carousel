@@ -37,6 +37,10 @@ Item fields: `image` (required), `hover` (shown on hover, defaults to `image`), 
 
 Use about 8–14 images of similar height. WebP around 640 px tall keeps it fast. The dots in `<nav>` jump to a card and can be dragged to scrub.
 
+## Font
+
+The default font is **TeX Gyre Heros**, an open-source Helvetica clone, included in `src/fonts/` with its licence (GUST Font License, free to use and embed on the web). No commercial font is used or shipped.
+
 ## Credit
 
 MIT licensed. If you use it, please credit the creator in your legal pages (Privacy or Impressum) with a direct link to **https://alessiolavigna.com**, for example:
